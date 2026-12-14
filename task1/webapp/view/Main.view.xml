@@ -1,0 +1,156 @@
+<mvc:View
+    controllerName="hr.hub.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form"
+    xmlns="sap.m"
+    core:require="{ DateType: 'sap/ui/model/type/Date', FloatType: 'sap/ui/model/type/Float' }"
+    displayBlock="true">
+    <App>
+        <Page title="{i18n>appTitle}">
+            <subHeader>
+                <Toolbar>
+                    <Title text="{i18n>welcome}"/>
+                    <ToolbarSpacer/>
+                    <Button text="{i18n>reset}" icon="sap-icon://reset" type="Transparent" press=".onReset"/>
+                </Toolbar>
+            </subHeader>
+
+            <content>
+                <!-- KPI tiles -->
+                <HBox wrap="Wrap" class="sapUiResponsiveMargin">
+                    <GenericTile header="{i18n>tileEmployees}" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                        <TileContent>
+                            <NumericContent withMargin="false" value="{path: '/employees', formatter: '.formatter.countAll'}"/>
+                        </TileContent>
+                    </GenericTile>
+                    <GenericTile header="{i18n>tileActive}" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                        <TileContent>
+                            <NumericContent withMargin="false" valueColor="Good" value="{path: '/employees', formatter: '.formatter.countActive'}"/>
+                        </TileContent>
+                    </GenericTile>
+                    <GenericTile header="{i18n>tileOnLeave}" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                        <TileContent>
+                            <NumericContent withMargin="false" valueColor="Critical" value="{path: '/employees', formatter: '.formatter.countOnLeave'}"/>
+                        </TileContent>
+                    </GenericTile>
+                </HBox>
+
+                <!-- Employees table -->
+                <Panel headerText="{i18n>employees}" class="sapUiResponsiveMargin" width="auto">
+                    <Table id="employeeTable"
+                        items="{path: '/employees', sorter: [{path: 'Department', group: true}, {path: 'Name'}]}"
+                        updateFinished=".onUpdateFinished">
+                        <headerToolbar>
+                            <OverflowToolbar>
+                                <Title id="tableTitle" text="{i18n>employees}"/>
+                                <ToolbarSpacer/>
+                                <Select id="deptSelect" width="12rem" change=".onFilter">
+                                    <core:Item key="" text="{i18n>allDepartments}"/>
+                                    <core:Item key="IT" text="IT"/>
+                                    <core:Item key="Finance" text="Finance"/>
+                                    <core:Item key="HR" text="HR"/>
+                                    <core:Item key="Sales" text="Sales"/>
+                                    <core:Item key="Operations" text="Operations"/>
+                                </Select>
+                                <SearchField id="search" width="15rem" placeholder="{i18n>searchByName}" liveChange=".onFilter"/>
+                                <Button icon="sap-icon://sort" type="Transparent" tooltip="{i18n>sortByName}" press=".onSort"/>
+                            </OverflowToolbar>
+                        </headerToolbar>
+                        <columns>
+                            <Column><Text text="{i18n>colName}"/></Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDepartment}"/></Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colRole}"/></Column>
+                            <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colJoiningDate}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>colSalary}"/></Column>
+                            <Column hAlign="End"><Text text="{i18n>colStatus}"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem type="Active" press=".onEmployeePress">
+                                <cells>
+                                    <HBox alignItems="Center">
+                                        <Avatar initials="{path: 'Name', formatter: '.formatter.initials'}" displaySize="XS" backgroundColor="Accent6" class="sapUiTinyMarginEnd"/>
+                                        <Text text="{Name}"/>
+                                    </HBox>
+                                    <Text text="{Department}"/>
+                                    <Text text="{Role}"/>
+                                    <Text text="{path: 'JoiningDate', type: 'DateType', formatOptions: {style: 'medium', source: {pattern: 'yyyy-MM-dd'}}}"/>
+                                    <ObjectNumber number="{path: 'Salary', type: 'FloatType', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2}}" unit="{i18n>currency}"/>
+                                    <ObjectStatus text="{Status}" state="{path: 'Status', formatter: '.formatter.statusState'}"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+
+                <!-- Selected employee (bound in onEmployeePress) -->
+                <Panel id="detailsPanel" headerText="{i18n>employeeDetails}" expandable="true" expanded="true" visible="false" class="sapUiResponsiveMargin" width="auto">
+                    <HBox alignItems="Center">
+                        <Avatar initials="{path: 'Name', formatter: '.formatter.initials'}" displaySize="L" backgroundColor="Accent6" class="sapUiSmallMarginEnd"/>
+                        <VBox>
+                            <Title text="{Name}"/>
+                            <Text text="{Role}"/>
+                        </VBox>
+                    </HBox>
+                    <f:SimpleForm editable="false" layout="ResponsiveGridLayout">
+                        <Label text="{i18n>id}"/>
+                        <Text text="{ID}"/>
+                        <Label text="{i18n>department}"/>
+                        <Text text="{Department}"/>
+                        <Label text="{i18n>email}"/>
+                        <Text text="{Email}"/>
+                        <Label text="{i18n>location}"/>
+                        <Text text="{Location}"/>
+                        <Label text="{i18n>joiningDate}"/>
+                        <Text text="{path: 'JoiningDate', type: 'DateType', formatOptions: {style: 'long', source: {pattern: 'yyyy-MM-dd'}}}"/>
+                        <Label text="{i18n>salary}"/>
+                        <ObjectNumber number="{path: 'Salary', type: 'FloatType', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2}}" unit="{i18n>currency}"/>
+                        <Label text="{i18n>status}"/>
+                        <ObjectStatus text="{Status}" state="{path: 'Status', formatter: '.formatter.statusState'}"/>
+                    </f:SimpleForm>
+                </Panel>
+
+                <!-- On leave list -->
+                <Panel headerText="{i18n>onLeaveToday}" expandable="true" expanded="true" class="sapUiResponsiveMargin" width="auto">
+                    <List items="{path: '/employees', filters: [{path: 'Status', operator: 'EQ', value1: 'On Leave'}]}" noDataText="{i18n>noOneOnLeave}">
+                        <StandardListItem title="{Name}" description="{Department}" icon="sap-icon://person-placeholder" info="{Status}" infoState="Warning"/>
+                    </List>
+                </Panel>
+
+                <!-- Onboarding form, bound to the "form" model -->
+                <Panel headerText="{i18n>onboardTitle}" expandable="true" expanded="true" class="sapUiResponsiveMargin" width="auto">
+                    <f:SimpleForm editable="true" layout="ResponsiveGridLayout">
+                        <Label text="{i18n>name}" required="true"/>
+                        <Input id="nameInput" value="{form>/Name}" placeholder="{i18n>namePlaceholder}"/>
+                        <Label text="{i18n>email}" required="true"/>
+                        <Input id="emailInput" type="Email" value="{form>/Email}" placeholder="{i18n>emailPlaceholder}"/>
+                        <Label text="{i18n>department}"/>
+                        <Select selectedKey="{form>/Department}" width="100%">
+                            <core:Item key="IT" text="IT"/>
+                            <core:Item key="Finance" text="Finance"/>
+                            <core:Item key="HR" text="HR"/>
+                            <core:Item key="Sales" text="Sales"/>
+                            <core:Item key="Operations" text="Operations"/>
+                        </Select>
+                        <Label text="{i18n>role}"/>
+                        <Input value="{form>/Role}"/>
+                        <Label text="{i18n>location}"/>
+                        <Input value="{form>/Location}"/>
+                        <Label text="{i18n>salary}"/>
+                        <Input type="Number" value="{form>/Salary}" description="{i18n>currency}"/>
+                        <Label text=""/>
+                        <CheckBox text="{i18n>activeFromToday}" selected="{form>/Active}"/>
+                    </f:SimpleForm>
+                </Panel>
+            </content>
+
+            <footer>
+                <OverflowToolbar>
+                    <ToolbarSpacer/>
+                    <Button text="{i18n>addEmployee}" icon="sap-icon://add-employee" type="Emphasized" press=".onAddEmployee"/>
+                    <Button text="{i18n>clear}" type="Transparent" press=".onClear"/>
+                </OverflowToolbar>
+            </footer>
+        </Page>
+    </App>
+</mvc:View>

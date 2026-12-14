@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Employee Hub</title>
+    <script id="sap-ui-bootstrap"
+        src="https://sdk.openui5.org/resources/sap-ui-core.js"
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-resource-roots='{ "hr.hub": "./" }'
+        data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
+        data-sap-ui-compat-version="edge"
+        data-sap-ui-async="true">
+    </script>
+    <style>
+        /* no focus ring on mouse click; keyboard focus (focus-visible) keeps it */
+        html.sap-desktop .sapMPanelExpandable .sapMPanelWrappingDiv:focus:not(:focus-visible),
+        .sapMListTbl .sapMLIBFocusable:focus:not(:focus-visible) { outline: none; }
+    </style>
+</head>
+<body class="sapUiBody" id="content">
+    <div data-sap-ui-component data-name="hr.hub" style="height: 100%"></div>
+</body>
+</html>
